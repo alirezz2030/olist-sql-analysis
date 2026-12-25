@@ -1,0 +1,12 @@
+order_id,payment_sequential,payment_type,payment_installments,payment_value
+ord_001,1,credit_card,1,104.90
+ord_002,1,credit_card,2,667.00
+ord_003,1,credit_card,1,2579.00
+ord_004,1,credit_card,2,75.40
+ord_005,1,credit_card,1,1299.00
+ord_006,1,credit_card,1,167.90
+ord_007,1,credit_card,1,324.00
+ord_008,1,credit_card,1,99.90
+ord_008,2,credit_card,1,109.00
+ord_009,1,credit_card,1,2579.00
+ord_010,1,credit_card,2,667.00

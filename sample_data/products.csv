@@ -1,0 +1,9 @@
+product_id,product_category_name,product_name_length,product_description_length,product_photos_qty,product_weight_g,product_length_cm,product_height_cm,product_width_cm
+prod_001,beleza_saude,25,120,3,150,10,5,5
+prod_002,eletronicos,30,200,5,500,20,15,10
+prod_003,moveis_decoracao,28,180,4,5000,80,60,40
+prod_004,informatica_acessorios,22,150,3,800,25,20,15
+prod_005,moda_feminina,18,100,2,200,15,10,5
+prod_006,esporte_lazer,20,130,3,300,18,12,8
+prod_007,cama_mesa_banho,19,110,2,400,30,20,15
+prod_008,relogios_presentes,15,80,1,100,5,5,5
