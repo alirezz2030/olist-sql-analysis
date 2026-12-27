@@ -1,32 +1,32 @@
 QUERY PLAN
-Sort (actual time=5.037..5.038 rows=15 loops=1)
+Sort (actual time=5.625..5.627 rows=15 loops=1)
   Sort Key: o.order_purchase_timestamp
   Sort Method: quicksort  Memory: 26kB
   Buffers: shared hit=1624
-  ->  GroupAggregate (actual time=5.026..5.032 rows=15 loops=1)
+  ->  GroupAggregate (actual time=5.614..5.622 rows=15 loops=1)
         Group Key: o.order_id
         Buffers: shared hit=1624
-        ->  Sort (actual time=5.021..5.022 rows=15 loops=1)
+        ->  Sort (actual time=5.608..5.609 rows=15 loops=1)
               Sort Key: o.order_id
               Sort Method: quicksort  Memory: 26kB
               Buffers: shared hit=1624
-              ->  Nested Loop (actual time=0.675..5.013 rows=15 loops=1)
+              ->  Nested Loop (actual time=0.801..5.600 rows=15 loops=1)
                     Buffers: shared hit=1624
-                    ->  Nested Loop (actual time=0.673..4.973 rows=15 loops=1)
+                    ->  Nested Loop (actual time=0.795..5.528 rows=15 loops=1)
                           Buffers: shared hit=1564
-                          ->  Seq Scan on customers c (actual time=0.666..4.915 rows=17 loops=1)
+                          ->  Seq Scan on customers c (actual time=0.786..5.443 rows=17 loops=1)
                                 Filter: ((customer_unique_id)::text = '8d50f5eadf50201ccdcedfb9e2ac8455'::text)
                                 Rows Removed by Filter: 99424
                                 Buffers: shared hit=1496
-                          ->  Index Scan using idx_orders_customer_id on orders o (actual time=0.003..0.003 rows=1 loops=17)
+                          ->  Index Scan using idx_orders_customer_id on orders o (actual time=0.004..0.004 rows=1 loops=17)
                                 Index Cond: ((customer_id)::text = (c.customer_id)::text)
                                 Filter: ((order_status)::text = 'delivered'::text)
                                 Rows Removed by Filter: 0
                                 Buffers: shared hit=68
-                    ->  Index Scan using idx_order_items_order_id on order_items oi (actual time=0.002..0.002 rows=1 loops=15)
+                    ->  Index Scan using idx_order_items_order_id on order_items oi (actual time=0.004..0.004 rows=1 loops=15)
                           Index Cond: ((order_id)::text = (o.order_id)::text)
                           Buffers: shared hit=60
 Planning:
-  Buffers: shared hit=35
-Planning Time: 0.330 ms
-Execution Time: 5.059 ms
+  Buffers: shared hit=34
+Planning Time: 0.210 ms
+Execution Time: 5.646 ms

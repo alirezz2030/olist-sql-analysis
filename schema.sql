@@ -1,7 +1,9 @@
 -- ============================================================
--- SQL Sales Analysis 2 — Schema Definition (DDL)
+-- Olist SQL Analysis — Schema Definition (DDL)
 -- Dataset: Brazilian E-Commerce Public Dataset by Olist
 -- Target dialect: PostgreSQL 13+ (verified on PostgreSQL 16.4)
+-- Scope: the eight tables used by the analysis. The unused 1,000,163-row
+-- geolocation CSV from the Kaggle dataset is intentionally not loaded.
 -- ============================================================
 
 -- Drop tables if they exist (child tables first; CASCADE keeps re-runs clean)
@@ -12,7 +14,6 @@ DROP TABLE IF EXISTS orders CASCADE;
 DROP TABLE IF EXISTS products CASCADE;
 DROP TABLE IF EXISTS sellers CASCADE;
 DROP TABLE IF EXISTS customers CASCADE;
-DROP TABLE IF EXISTS geolocation CASCADE;
 DROP TABLE IF EXISTS product_category_name_translation CASCADE;
 DROP VIEW IF EXISTS v_order_details CASCADE;
 DROP VIEW IF EXISTS v_order_summary CASCADE;
@@ -51,16 +52,6 @@ CREATE TABLE products (
 CREATE TABLE product_category_name_translation (
     product_category_name         VARCHAR(100) PRIMARY KEY,
     product_category_name_english VARCHAR(100)
-);
-
--- One row per geolocation point. ZIP prefixes repeat with different coordinates
--- in the source data, so there is no natural primary key; rows are loaded as-is.
-CREATE TABLE geolocation (
-    geolocation_zip_code_prefix INT,
-    geolocation_lat             NUMERIC(10, 6),
-    geolocation_lng             NUMERIC(10, 6),
-    geolocation_city            VARCHAR(100),
-    geolocation_state           VARCHAR(2)
 );
 
 -- ============================================================

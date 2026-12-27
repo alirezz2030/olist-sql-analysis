@@ -1,26 +1,22 @@
 QUERY PLAN
-Sort (actual time=0.131..0.132 rows=15 loops=1)
+Sort (actual time=0.162..0.164 rows=15 loops=1)
   Sort Key: o.order_purchase_timestamp
   Sort Method: quicksort  Memory: 26kB
   Buffers: shared hit=148
-  ->  GroupAggregate (actual time=0.120..0.127 rows=15 loops=1)
+  ->  GroupAggregate (actual time=0.151..0.159 rows=15 loops=1)
         Group Key: o.order_id
         Buffers: shared hit=148
-        ->  Sort (actual time=0.117..0.118 rows=15 loops=1)
+        ->  Sort (actual time=0.147..0.148 rows=15 loops=1)
               Sort Key: o.order_id
               Sort Method: quicksort  Memory: 26kB
               Buffers: shared hit=148
-              ->  Nested Loop (actual time=0.016..0.113 rows=15 loops=1)
+              ->  Nested Loop (actual time=0.017..0.142 rows=15 loops=1)
                     Buffers: shared hit=148
-                    ->  Nested Loop (actual time=0.012..0.071 rows=15 loops=1)
+                    ->  Nested Loop (actual time=0.013..0.086 rows=15 loops=1)
                           Buffers: shared hit=88
-                          ->  Bitmap Heap Scan on customers c (actual time=0.007..0.020 rows=17 loops=1)
-                                Recheck Cond: ((customer_unique_id)::text = '8d50f5eadf50201ccdcedfb9e2ac8455'::text)
-                                Heap Blocks: exact=17
+                          ->  Index Scan using idx_customers_unique_id on customers c (actual time=0.007..0.023 rows=17 loops=1)
+                                Index Cond: ((customer_unique_id)::text = '8d50f5eadf50201ccdcedfb9e2ac8455'::text)
                                 Buffers: shared hit=20
-                                ->  Bitmap Index Scan on idx_customers_unique_id (actual time=0.005..0.005 rows=17 loops=1)
-                                      Index Cond: ((customer_unique_id)::text = '8d50f5eadf50201ccdcedfb9e2ac8455'::text)
-                                      Buffers: shared hit=3
                           ->  Index Scan using idx_orders_customer_id on orders o (actual time=0.003..0.003 rows=1 loops=17)
                                 Index Cond: ((customer_id)::text = (c.customer_id)::text)
                                 Filter: ((order_status)::text = 'delivered'::text)
@@ -30,6 +26,6 @@ Sort (actual time=0.131..0.132 rows=15 loops=1)
                           Index Cond: ((order_id)::text = (o.order_id)::text)
                           Buffers: shared hit=60
 Planning:
-  Buffers: shared hit=35
-Planning Time: 0.229 ms
-Execution Time: 0.151 ms
+  Buffers: shared hit=34
+Planning Time: 0.209 ms
+Execution Time: 0.181 ms

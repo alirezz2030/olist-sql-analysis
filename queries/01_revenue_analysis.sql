@@ -8,6 +8,9 @@
 
 -- Q1: Monthly Revenue Trend (delivered orders, merchandise value)
 -- Business Reason: Track how revenue changes month-over-month to identify seasonal patterns and growth.
+-- MoM growth is shown only when both the current and previous month have at
+-- least 30 delivered orders; thin months are left NULL (blank in the CSV) so
+-- a one-order launch month cannot produce a misleading four/five-digit spike.
 WITH monthly_revenue AS (
     SELECT
         DATE_TRUNC('month', o.order_purchase_timestamp) AS order_month,
@@ -22,11 +25,15 @@ SELECT
     TO_CHAR(order_month, 'YYYY-MM') AS month,
     monthly_revenue,
     total_orders,
-    ROUND(
-        (monthly_revenue - LAG(monthly_revenue) OVER (ORDER BY order_month))
-        / NULLIF(LAG(monthly_revenue) OVER (ORDER BY order_month), 0) * 100,
-        2
-    ) AS mom_growth_pct
+    CASE
+        WHEN total_orders >= 30
+         AND LAG(total_orders) OVER (ORDER BY order_month) >= 30
+        THEN ROUND(
+            (monthly_revenue - LAG(monthly_revenue) OVER (ORDER BY order_month))
+            / NULLIF(LAG(monthly_revenue) OVER (ORDER BY order_month), 0) * 100,
+            2
+        )
+    END AS mom_growth_pct
 FROM monthly_revenue
 ORDER BY order_month;
 

@@ -2,23 +2,27 @@
 """Load the Olist dataset into PostgreSQL and execute every SQL file.
 
 What it does, in order:
-  1. runs schema.sql (drops and recreates all nine tables)
-  2. verifies the nine raw CSV files exist in --data-dir (default data/raw)
-  3. loads all nine CSVs with COPY
+  1. ensures the eight raw CSV files exist in --data-dir (default data/raw),
+     downloading any missing files with scripts/download_data.py
+  2. runs schema.sql (drops and recreates all eight tables)
+  3. loads all eight CSVs with COPY
   4. runs views/sales_reporting_view.sql
   5. runs every queries/*.sql file in sorted order
   6. optionally runs performance/index_comparison.sql (--include-performance)
   7. writes each result set to results/<file>_<nn>.csv and a manifest to
      results/verification.md
 
-Get the data first with:
-    python scripts/download_data.py
+Quick start with Docker Compose (Postgres on localhost:5432, postgres/postgres):
+    docker compose up -d --wait
+    python scripts/run_analysis.py --include-performance
 
-Then run against a PostgreSQL database where recreating these nine tables is safe:
+Or against any PostgreSQL database where recreating these eight tables is safe:
     PGHOST=localhost PGPORT=5432 PGUSER=postgres PGPASSWORD=... PGDATABASE=postgres \
         python scripts/run_analysis.py --include-performance
 
-On Windows PowerShell set the variables with $env:PGHOST = "localhost" etc.
+Defaults match docker-compose.yml: localhost:5432, user postgres, password
+postgres, database postgres. On Windows PowerShell set overrides with
+$env:PGHOST = "localhost" etc.
 """
 from __future__ import annotations
 
@@ -60,14 +64,6 @@ DATA_FILES = [
         "product_category_name_translation",
         "product_category_name_translation.csv",
         ["product_category_name", "product_category_name_english"],
-    ),
-    (
-        "geolocation",
-        "olist_geolocation_dataset.csv",
-        [
-            "geolocation_zip_code_prefix", "geolocation_lat", "geolocation_lng",
-            "geolocation_city", "geolocation_state",
-        ],
     ),
     (
         "orders",
@@ -207,21 +203,51 @@ def main() -> int:
     args = parser.parse_args()
 
     data_dir = Path(args.data_dir)
-    missing = [csv_name for _, csv_name, _ in DATA_FILES if not (data_dir / csv_name).is_file()]
-    if missing:
-        print("Missing raw data files in " + str(data_dir) + ":", file=sys.stderr)
-        for name in missing:
-            print("  - " + name, file=sys.stderr)
-        print("Run `python scripts/download_data.py` first.", file=sys.stderr)
-        return 2
+    sys.path.insert(0, str(ROOT / "scripts"))
+    from download_data import FILES as RAW_FILES, ensure_data, verify
 
-    conn = psycopg2.connect(
-        host=os.environ.get("PGHOST", "localhost"),
-        port=int(os.environ.get("PGPORT", "5432")),
-        user=os.environ.get("PGUSER", "postgres"),
-        password=os.environ.get("PGPASSWORD", ""),
-        dbname=os.environ.get("PGDATABASE", "postgres"),
-    )
+    missing = [
+        csv_name
+        for _, csv_name, _ in DATA_FILES
+        if csv_name not in RAW_FILES
+        or not verify(data_dir / csv_name, *RAW_FILES[csv_name])
+    ]
+    if missing:
+        print(f"==> {len(missing)} raw CSV file(s) missing or failing SHA-256 in {data_dir}; downloading")
+        if not ensure_data(data_dir):
+            print(
+                "Raw data download failed. Check your connection or Kaggle credentials, "
+                "then rerun `python scripts/download_data.py`.",
+                file=sys.stderr,
+            )
+            return 2
+
+    conn = None
+    last_error: Exception | None = None
+    for attempt in range(1, 16):
+        try:
+            conn = psycopg2.connect(
+                host=os.environ.get("PGHOST", "localhost"),
+                port=int(os.environ.get("PGPORT", "5432")),
+                user=os.environ.get("PGUSER", "postgres"),
+                password=os.environ.get("PGPASSWORD", "postgres"),
+                dbname=os.environ.get("PGDATABASE", "postgres"),
+            )
+            break
+        except psycopg2.OperationalError as exc:
+            last_error = exc
+            if attempt == 15:
+                break
+            print(f"    PostgreSQL not ready (attempt {attempt}/15); retrying in 2s...")
+            time.sleep(2)
+    if conn is None:
+        print(f"Could not connect to PostgreSQL: {last_error}", file=sys.stderr)
+        print(
+            "Start the database with `docker compose up -d --wait` (or set PGHOST, PGPORT, "
+            "PGUSER, PGPASSWORD and PGDATABASE for your own instance).",
+            file=sys.stderr,
+        )
+        return 2
     conn.autocommit = True
     cur = conn.cursor()
     # Keep plans deterministic and avoid parallel-worker variance in local runs.
@@ -232,7 +258,7 @@ def main() -> int:
     for stmt in split_statements((ROOT / "schema.sql").read_text(encoding="utf-8")):
         cur.execute(stmt)
 
-    print("==> Loading Olist CSVs")
+    print(f"==> Loading {len(DATA_FILES)} Olist CSVs")
     counts: dict[str, int] = {}
     for table, csv_name, columns in DATA_FILES:
         start = time.time()
@@ -291,8 +317,9 @@ def main() -> int:
         "# Verification Summary",
         "",
         "Generated by `scripts/run_analysis.py` against a live PostgreSQL database",
-        "loaded with the nine canonical Olist CSVs (size + SHA-256 verified by",
-        "`scripts/download_data.py`). Every statement listed below executed without error.",
+        "loaded with the eight canonical Olist CSVs used by this project (size + SHA-256",
+        "verified by `scripts/download_data.py`; the unused geolocation CSV is excluded).",
+        "Every statement listed below executed without error.",
         "",
         f"- Database engine: {version}",
         f"- Statements executed successfully: {total_statements}",

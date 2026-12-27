@@ -59,16 +59,9 @@ erDiagram
         string product_category_name PK
         string product_category_name_english
     }
-    geolocation {
-        int geolocation_zip_code_prefix
-        numeric geolocation_lat
-        numeric geolocation_lng
-        string geolocation_city
-        string geolocation_state
-    }
 ```
 
-`geolocation` is intentionally disconnected: there is no enforced foreign key because ZIP prefixes repeat and the table has no unique key.
+This project loads the eight tables shown above (550,759 rows). The Kaggle dataset also contains `olist_geolocation_dataset.csv` (1,000,163 rows), which is intentionally **not downloaded or loaded** because no analytical query uses it; skipping it keeps setup and load time low. Geographic breakdowns use `customer_state` and `seller_state`.
 
 ## Relationships
 
