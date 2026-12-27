@@ -1,7 +1,0 @@
-customer_id,customer_unique_id,customer_zip_code_prefix,customer_city,customer_state
-cust_001,uniq_001,01001,Sao Paulo,SP
-cust_002,uniq_002,01002,Rio de Janeiro,RJ
-cust_003,uniq_003,02001,Belo Horizonte,MG
-cust_004,uniq_004,03001,Salvador,BA
-cust_005,uniq_005,04001,Fortaleza,CE
-cust_006,uniq_006,05001,Brasilia,DF

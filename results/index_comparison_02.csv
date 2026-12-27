@@ -1,0 +1,32 @@
+QUERY PLAN
+Sort (actual time=6.998..6.999 rows=15 loops=1)
+  Sort Key: o.order_purchase_timestamp
+  Sort Method: quicksort  Memory: 26kB
+  Buffers: shared hit=1597 read=27
+  ->  GroupAggregate (actual time=6.981..6.987 rows=15 loops=1)
+        Group Key: o.order_id
+        Buffers: shared hit=1597 read=27
+        ->  Sort (actual time=6.974..6.975 rows=15 loops=1)
+              Sort Key: o.order_id
+              Sort Method: quicksort  Memory: 26kB
+              Buffers: shared hit=1597 read=27
+              ->  Nested Loop (actual time=1.250..6.960 rows=15 loops=1)
+                    Buffers: shared hit=1597 read=27
+                    ->  Nested Loop (actual time=1.226..6.818 rows=15 loops=1)
+                          Buffers: shared hit=1542 read=22
+                          ->  Seq Scan on customers c (actual time=1.192..6.572 rows=17 loops=1)
+                                Filter: ((customer_unique_id)::text = '8d50f5eadf50201ccdcedfb9e2ac8455'::text)
+                                Rows Removed by Filter: 99424
+                                Buffers: shared hit=1496
+                          ->  Index Scan using idx_orders_customer_id on orders o (actual time=0.013..0.014 rows=1 loops=17)
+                                Index Cond: ((customer_id)::text = (c.customer_id)::text)
+                                Filter: ((order_status)::text = 'delivered'::text)
+                                Rows Removed by Filter: 0
+                                Buffers: shared hit=46 read=22
+                    ->  Index Scan using idx_order_items_order_id on order_items oi (actual time=0.009..0.009 rows=1 loops=15)
+                          Index Cond: ((order_id)::text = (o.order_id)::text)
+                          Buffers: shared hit=55 read=5
+Planning:
+  Buffers: shared hit=43
+Planning Time: 1.018 ms
+Execution Time: 7.039 ms

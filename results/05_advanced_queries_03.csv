@@ -1,0 +1,7 @@
+threshold_label,threshold_pct,customer_count,customer_share_pct,revenue_share_pct
+Top 1%,1,934,1.00,11.47
+Top 5%,5,4668,5.00,29.13
+Top 10%,10,9336,10.00,41.10
+Top 20%,20,18672,20.00,56.62
+Top 50%,50,46679,50.00,83.31
+All customers,100,93358,100.00,100.00

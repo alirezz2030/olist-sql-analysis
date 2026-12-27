@@ -1,0 +1,5 @@
+purchase_frequency_bucket,customer_count,customer_share_pct
+Single Purchase,90557,97.00
+2-3 Purchases,2754,2.95
+4-5 Purchases,37,0.04
+6+ Purchases,10,0.01
