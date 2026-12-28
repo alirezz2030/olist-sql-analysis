@@ -69,7 +69,7 @@ No `.env` or manual `PG*` variables are needed: the runner defaults to `localhos
 What happens on first run:
 
 - `run_analysis.py` notices the raw CSVs are missing and calls [`scripts/download_data.py`](scripts/download_data.py). The downloader first tries the Kaggle CLI (`kaggle datasets download olistbr/brazilian-ecommerce`); if that is unavailable, unauthenticated or fails checksum verification, it automatically downloads the same eight files from the Hugging Face mirror. About 65 MB is fetched and every file is size- and SHA-256-verified.
-- To use the Kaggle route, configure credentials once with `kaggle auth login` (or an API token from [kaggle.com/docs/api](https://www.kaggle.com/docs/api)); without credentials the mirror fallback works out of the box.
+- To use the Kaggle route, configure credentials with either token format supported by the Kaggle CLI: (1) create an API token in Kaggle account settings (API → Create New Token) and export it as `KAGGLE_API_TOKEN`, or (2) use the legacy API key via `KAGGLE_USERNAME` + `KAGGLE_KEY` environment variables or `~/.kaggle/kaggle.json`. Interactive `kaggle auth login` is also supported; see [kaggle.com/docs/api](https://www.kaggle.com/docs/api). Without credentials the mirror fallback works out of the box.
 - The runner drops and recreates the eight tables in `schema.sql`, loads the CSVs with `COPY`, runs `ANALYZE`, executes every SQL file, writes one CSV per result set to `results/`, and rewrites `results/verification.md`. It takes roughly 10–20 seconds on a local PostgreSQL instance, depending on disk speed.
 - It also retries the database connection for up to 30 seconds, so a plain `docker compose up -d` works too.
 
